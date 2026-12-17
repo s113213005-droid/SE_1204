@@ -119,8 +119,13 @@ def init_database():
         print("       請複製 .env.example 為 .env 並填入 PostgreSQL / Neon 連線字串。")
         return
 
-    schema_sql = (ROOT_DIR / "database" / "schema.sql").read_text(encoding="utf-8")
-    seed_sql = (ROOT_DIR / "database" / "seed.sql").read_text(encoding="utf-8")
+    schema_path = ROOT_DIR / "database" / "schema.sql"
+    seed_path = ROOT_DIR / "database" / "seed.sql"
+    if not schema_path.is_file() or not seed_path.is_file():
+        return
+
+    schema_sql = schema_path.read_text(encoding="utf-8")
+    seed_sql = seed_path.read_text(encoding="utf-8")
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(schema_sql)
